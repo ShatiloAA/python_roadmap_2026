@@ -1,13 +1,11 @@
+from decimal import Decimal
 from math import sqrt
 
 
 class Point:
-    x: float
-    y: float
-
     def __init__(self, x: float, y: float):
-        self.x = x
-        self.y = y
+        self.x: float = x
+        self.y: float = y
 
     def __repr__(self) -> str:
         return f"Point(x={self.x}, y={self.y})"
@@ -26,12 +24,12 @@ class Point:
 
 
 class BankAccount:
-    owner: str
-    _balance: float
-
     def __init__(self, owner: str, balance: float = 0.0):
-        self.owner = owner
-        self._balance = balance
+        if balance >= 0.0 and len(owner) > 1 and owner.isalpha():
+            self._balance: float = balance
+            self.owner: str = owner
+        else:
+            raise ValueError
 
     @property
     def balance(self) -> float:
@@ -41,10 +39,13 @@ class BankAccount:
         if amount <= 0:
             raise ValueError
 
-        self._balance += amount
+        self._balance = float(Decimal(str(self.balance)) + Decimal(str(amount)))
 
     def withdraw(self, amount: float) -> None:
         if amount > self.balance:
             raise ValueError
 
-        self._balance -= amount
+        self._balance = float(Decimal(str(self.balance)) - Decimal(str(amount)))
+
+    def __repr__(self) -> str:
+        return f"BankAccount(owner={self.owner}, balance={self.balance}"

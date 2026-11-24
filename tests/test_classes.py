@@ -2,7 +2,7 @@ from math import sqrt
 
 import pytest
 
-from lesson7.classes import Point
+from lesson7.classes import BankAccount, Point
 
 
 @pytest.mark.parametrize(
@@ -78,3 +78,65 @@ def test_point_magnitude(x: float, y: float) -> None:
     p = Point(x, y)
     expected: float = x**2 + y**2
     assert p.magnitude == sqrt(expected)
+
+
+@pytest.mark.parametrize(
+    ("ba", "deposit", "exp_balance"),
+    [
+        (BankAccount("Tony", 1000), 100, 1100),
+        (BankAccount("Honey"), 100, 100),
+        (BankAccount("Richy", 1000000), 10000000, 11000000),
+    ],
+)
+def test_bank_account_deposit_ok(
+    ba: BankAccount, deposit: float, exp_balance: float
+) -> None:
+    ba.deposit(deposit)
+    assert ba.balance == exp_balance
+
+
+def test_bank_account_deposit_with_exception() -> None:
+    ba = BankAccount("Negative", 100.2)
+    with pytest.raises(ValueError):
+        ba.deposit(-100.1)
+
+
+@pytest.mark.parametrize(
+    ("ba", "withdraw", "exp_balance"),
+    [
+        (BankAccount("Tony", 1000), 100, 900),
+        (BankAccount("Richy", 1000000), 1000000, 0),
+        (BankAccount("Honey", 100.02), 100.01, 0.01),
+        (BankAccount("Ronney", 0.01), 0.01, 0.0),
+    ],
+)
+def test_bank_account_withdraw_ok(
+    ba: BankAccount, withdraw: float, exp_balance: float
+) -> None:
+    ba.withdraw(withdraw)
+    assert ba.balance == exp_balance
+
+
+def test_bank_account_withdraw_with_exception() -> None:
+    ba = BankAccount("Ricky", 123)
+    with pytest.raises(ValueError):
+        ba.withdraw(321.123)
+
+
+def test_bank_account_constructor_default_value() -> None:
+    ba = BankAccount("Harry")
+    assert ba.balance == 0.0
+
+
+@pytest.mark.parametrize(
+    ("owner", "balance"),
+    [
+        ("Hacker", -900),
+        ("123", 1234),
+        ("E", 123.45),
+        ("", 1),
+    ],
+)
+def test_bank_account_constructor_with_exception(owner: str, balance: float) -> None:
+    with pytest.raises(ValueError):
+        BankAccount(owner, balance)
