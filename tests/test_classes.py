@@ -2,7 +2,7 @@ from math import sqrt
 
 import pytest
 
-from lesson7.classes import BankAccount, Point
+from lesson7.classes import BankAccount, Point, Rectangle
 
 
 @pytest.mark.parametrize(
@@ -44,10 +44,10 @@ def test_point_eq_returns_not_implemented_for_other_type() -> None:
         (0.0, -2.0),
     ],
 )
-def test_poit_repr(x: float, y: float) -> None:
+def test_point_repr(x: float, y: float) -> None:
     p = Point(x, y)
     result = f"Point(x={x}, y={y})"
-    assert p.__repr__() == result
+    assert str(p) == result
 
 
 @pytest.mark.parametrize(
@@ -114,13 +114,21 @@ def test_bank_account_withdraw_ok(
     ba: BankAccount, withdraw: float, exp_balance: float
 ) -> None:
     ba.withdraw(withdraw)
-    assert ba.balance == exp_balance
+    assert ba.balance == pytest.approx(exp_balance)
 
 
-def test_bank_account_withdraw_with_exception() -> None:
-    ba = BankAccount("Ricky", 123)
+@pytest.mark.parametrize(
+    ("ba", "withdraw"),
+    [
+        (BankAccount("Tony", 1000), -100),
+        (BankAccount("Richy", 1000000), 10000000),
+        (BankAccount("Honey", 100.001), 100.01),
+        (BankAccount("Ronney", 0.00000001), 0.0000001),
+    ],
+)
+def test_bank_account_withdraw_with_exception(ba: BankAccount, withdraw: float) -> None:
     with pytest.raises(ValueError):
-        ba.withdraw(321.123)
+        ba.withdraw(withdraw)
 
 
 def test_bank_account_constructor_default_value() -> None:
@@ -140,3 +148,106 @@ def test_bank_account_constructor_default_value() -> None:
 def test_bank_account_constructor_with_exception(owner: str, balance: float) -> None:
     with pytest.raises(ValueError):
         BankAccount(owner, balance)
+
+
+@pytest.mark.parametrize(
+    ("ba", "expected"),
+    [
+        (BankAccount("Tony", 1000), "BankAccount(owner='Tony', balance=1000)"),
+        (
+            BankAccount("Richy", 10000000000),
+            "BankAccount(owner='Richy', balance=10000000000)",
+        ),
+        (BankAccount("Honey", 100.001), "BankAccount(owner='Honey', balance=100.001)"),
+        (BankAccount("Ronney", 1e-08), "BankAccount(owner='Ronney', balance=1e-08)"),
+    ],
+)
+def test_bank_account_repr(ba: BankAccount, expected: str):
+    assert str(ba) == expected
+
+
+@pytest.mark.parametrize(
+    ("width", "height"),
+    [
+        (0, 0),
+        (-1, 1),
+        (1, -1),
+        (-1, -1),
+    ],
+)
+def test_rectangle_constructor_with_exception(width: float, height: float) -> None:
+    with pytest.raises(ValueError):
+        Rectangle(width, height)
+
+
+@pytest.mark.parametrize(
+    ("r", "expected"),
+    [
+        (Rectangle(1, 2), "Rectangle(width=1, height=2)"),
+        (
+            Rectangle(10000.0001, 223423432.1231232),
+            "Rectangle(width=10000.0001, height=223423432.1231232)",
+        ),
+        (Rectangle(width=1e-10, height=2e-12), "Rectangle(width=1e-10, height=2e-12)"),
+    ],
+)
+def test_rectangle_repr(r: Rectangle, expected: str):
+    assert str(r) == expected
+
+
+@pytest.mark.parametrize(
+    ("r", "area"),
+    [
+        (Rectangle(2, 4), 8),
+        (Rectangle(1, 1), 1),
+        (Rectangle(1.0001, 1.00001), 1.000110001),
+        (Rectangle(1e-10, 2e-10), 2e-20),
+        (Rectangle(0.1, 0.1), 0.01),
+    ],
+)
+def test_rectangle_area(r: Rectangle, area: float):
+    assert r.area == pytest.approx(area)
+
+
+@pytest.mark.parametrize(
+    ("r", "perimeter"),
+    [
+        (Rectangle(2, 4), 12),
+        (Rectangle(1, 1), 4),
+        (Rectangle(1.0001, 1.00001), 4.00022),
+        (Rectangle(1e-10, 2e-10), 6e-10),
+        (Rectangle(0.1, 0.1), 0.4),
+    ],
+)
+def test_rectangle_perimeter(r: Rectangle, perimeter: float):
+    assert r.perimeter == pytest.approx(perimeter)
+
+
+def test_rectangle_returns_not_implemented_for_other_type() -> None:
+    assert Rectangle(1, 2).__eq__(object()) is NotImplemented
+
+
+@pytest.mark.parametrize(
+    ("r1", "r2"),
+    [
+        (Rectangle(1, 2), Rectangle(2, 3)),
+        (Rectangle(0.000000001, 0.000000002), Rectangle(0.0000000010, 0.0000000002)),
+        (Rectangle(2, 2), Rectangle(3, 3)),
+    ],
+)
+def test_rectangle_eq_fallback_to_false(r1: Rectangle, r2: Rectangle):
+    assert (r1 == r2) is False
+    assert (r1 != r2) is True
+
+
+@pytest.mark.parametrize(
+    ("r1", "r2"),
+    [
+        (Rectangle(1, 2), Rectangle(2, 1)),
+        (Rectangle(0.000000001, 0.000000002), Rectangle(0.000000002, 0.000000001)),
+        (Rectangle(2.5, 2.5), Rectangle(2.5, 2.5)),
+    ],
+)
+def test_rectangle_eq_ok(r1: Rectangle, r2: Rectangle):
+    assert (r1 == r2) is True
+    assert (r1 != r2) is False

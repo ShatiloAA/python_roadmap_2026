@@ -1,9 +1,8 @@
-from decimal import Decimal
 from math import sqrt
 
 
 class Point:
-    def __init__(self, x: float, y: float):
+    def __init__(self, x: float, y: float) -> None:
         self.x: float = x
         self.y: float = y
 
@@ -24,7 +23,7 @@ class Point:
 
 
 class BankAccount:
-    def __init__(self, owner: str, balance: float = 0.0):
+    def __init__(self, owner: str, balance: float = 0.0) -> None:
         if balance >= 0.0 and len(owner) > 1 and owner.isalpha():
             self._balance: float = balance
             self.owner: str = owner
@@ -39,13 +38,39 @@ class BankAccount:
         if amount <= 0:
             raise ValueError
 
-        self._balance = float(Decimal(str(self.balance)) + Decimal(str(amount)))
+        self._balance = self.balance + amount
 
     def withdraw(self, amount: float) -> None:
-        if amount > self.balance:
+        if amount <= 0 or amount > self.balance:
             raise ValueError
 
-        self._balance = float(Decimal(str(self.balance)) - Decimal(str(amount)))
+        self._balance = self.balance - amount
 
     def __repr__(self) -> str:
-        return f"BankAccount(owner={self.owner}, balance={self.balance}"
+        return f"BankAccount(owner='{self.owner}', balance={self.balance})"
+
+
+class Rectangle:
+    def __init__(self, width: float, height: float) -> None:
+        if width <= 0 or height <= 0:
+            raise ValueError
+
+        self.width = width
+        self.height = height
+
+    @property
+    def area(self) -> float:
+        return self.height * self.width
+
+    @property
+    def perimeter(self) -> float:
+        return 2 * (self.width + self.height)
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Rectangle):
+            return NotImplemented
+
+        return self.area == other.area and self.perimeter == other.perimeter
+
+    def __repr__(self) -> str:
+        return f"Rectangle(width={self.width}, height={self.height})"
